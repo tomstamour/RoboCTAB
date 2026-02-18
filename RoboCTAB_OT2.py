@@ -1,28 +1,29 @@
 # RoboCTAB DNA extraction protocol for the OT-2 robot from Opentrons. Read the full method article here: https://doi.org/10.3390/plants14152263
-# Automated version of the CTAB DNA extraction method, adapted from J. J., and J. L. Doyle. (1987). 
+# This is an automated version of the CTAB DNA extraction method, adapted from J. J., and J. L. Doyle. (1987). 
 # For the automated RoboCTAB implementation, please cite: "Recent advances in robotic DNA extraction have improved throughput for large-scale genotyping studies (Boucher St-Amour et al., 2025)."
+# Find more information about this code or download the latest version here: https://github.com/tomstamour/RoboCTAB/
 # As complement, a graphical representation of the labware disposition on the deck can be found here: https://docs.google.com/presentation/d/1JAKohkoa89mKwnr0rshk1j7QGQOGtWpTiSLGF0zlCcg/edit?usp=sharing
 
 ############################################################
-# Enter your values at lines 7 to 24 
+# Enter your values at lines 9 to 26 
 first_column_plate_1 = 1                                #The first column in plate 1 for which you have samples.
 last_column_plate_1  = 12                               #The last column in plate 1 for which you have samples.
 first_column_plate_2 = 1
 last_column_plate_2  = 12
-first_column_plate_3 = 1
-last_column_plate_3  = 12
-first_column_plate_4 = 1
-last_column_plate_4  = 12     
+first_column_plate_3 = 0
+last_column_plate_3  = 0
+first_column_plate_4 = 0
+last_column_plate_4  = 0     
 
 elution_buffer_volume = 40                              # Set the volume of Elution buffer (uL) that will be used to resuspend your DNA after isolation.
-tipsbox = 'opentrons_96_tiprack_300ul'                  # Enter the API name of you tipsrack labware (300 uL without filters needed). 
+grinding_volume = 20                                    # Set the volume of TE buffer (uL) that will be used to grind the samples.
+tipsbox = 'vwrbox_96_tiprack_300ul'                     # Enter the API name of you tipsrack labware (300 uL without filters needed). 
 samples_plate_type = '1.2ml_simport_vwr_t1102_96well'   # Enter the API name for the plate.s in which the samples were collected. This protocol is optimized for 1.2ml 96-well plates.
 final_plate_type = '1.2ml_simport_vwr_t1102_96well'     # Enter the API name for the final plate.s in which the aquous phase (DNA) will be transfered too. This protocol is optimized for 1.2ml 96-well plates.
-reservoir_type = 'agilent_1_reservoir_290ml'            # The reservoir must have a minimum capacity of 200ml.
+reservoir_type = 'axygen_1_reservoir_300000ul'          # The reservoir must have a minimum capacity of 200ml.
 chloroform_buffer_mixing = 'pipette_mixing'             # String: 'pipette_mixing' or 'bubble_mixing' or 'no_mixing'. When 'pipette_mixing' is selected, the robot will mix by doing inspirations and expulsions in the liquids. Select this option if your samples have 5mg or less of WELL GROUNDED material, otherwise the pipettes could block. When selecting 'bubble_mixing' the robot will blow air in the liquids. Select this method if your samples are over 5 mg and the grinding is poor. When selecting 'no_mixing', the robot will simply add the chloroform to the wells and emulsion/mixing will have to be done by either vortexing or inversions.
 pipetteOff_isopropanol = False                          # If set to True, the robot will discard by pipetting-off the wash solution (isopropanol). If set to False the user will have to gently invert the plate to poor off and the discard the isopropanol.
-pipetteOff_ethanol = False                              # If set to True, the robot will discard by pipetting-off the wash solution (ethanol). If set to False the user will have to gently invert the plate to poor off and the discard the ethanol.
-distance_interstice_to_bottom = 14                      # To obtain this value, add 400uL of water to an empty tube of the "samples_plate_type" and measure the heigth (mm) of the liquid from the botom of the tube.
+pipetteOff_ethanol = False                              # If set to True, the robot will discard by pipetting-off the wash solution (ethanol). If set to False the user will have to gently invert the plate to poor off and the discard the ethanol.                    
 ############################################################
 
 
@@ -38,6 +39,11 @@ def get_values(*names):
     import json
     _all_values = json.loads("""{}""")
     return [_all_values[n] for n in names]
+
+ # To obtain the value for the variable "distance_interstice_to_bottom", add 400uL of water to an empty tube of the "samples_plate_type" and measure the heigth (mm) of the liquid from the botom of the tube.
+if samples_plate_type == '3axygen96wellminitubesystemcorning_96_wellplate_1320ul': distance_interstice_to_bottom = 13
+if samples_plate_type == '1.2ml_simport_vwr_t1102_96well' : distance_interstice_to_bottom = 14.5
+
 
 # Defining the total number of columns with samples in each plates
 if first_column_plate_1 == 0 : number_of_columns_plate_1 = 0 
@@ -112,7 +118,7 @@ def run(ctx):
                     p300.default_speed = 100
                
                 p300.dispense(volume_to_dispense, location = column.bottom(z = bottom_dispense_heigth), rate = 1)
-                
+                p300.touch_tip(location = column, v_offset = 0.1, radius = 0.4, speed = 50)
                
                 p300.air_gap(10)
 
@@ -141,7 +147,7 @@ def run(ctx):
         for plate in plates:
             for d in plate:
                 # First dispense
-                p300.aspirate(200, reservoir_01.bottom(z = 2), rate = 0.85)
+                p300.aspirate(200, reservoir_01.bottom(z = 2.5), rate = 0.85)
                 time.sleep(1.5)
                 p300.air_gap(40)
                 p300.dispense(240, d.top(2), rate = 2)
@@ -149,7 +155,7 @@ def run(ctx):
                 p300.dispense(20, reservoir_01.top(z = 0))
 
                 # Second dispense
-                p300.aspirate(200, reservoir_01.bottom(z = 2), rate = 0.85)
+                p300.aspirate(200, reservoir_01.bottom(z = 2.5), rate = 0.85)
                 time.sleep(1.5)
                 p300.air_gap(40)
                 p300.dispense(240, d.top(2), rate = 2)
@@ -263,7 +269,7 @@ def run(ctx):
 
                 p300.pick_up_tip(location = tips_column)
 
-                 # Aspirating the water "Liquid-Cap"
+                # Aspirating the water "Liquid-Cap"
                 p300.aspirate(40, water_reservoir_01.bottom(z = 2.5), rate = 4) 
                 p300.aspirate(55, water_reservoir_01.top(z = 5), rate = 4) 
 
@@ -499,7 +505,7 @@ def run(ctx):
             p300.pick_up_tip()    
             for plate in final_plates:   
                 for f in plate:
-                    p300.aspirate(elution_buffer_volume, reservoir_01.bottom(z = 1.5))
+                    p300.aspirate(elution_buffer_volume, reservoir_01.bottom(z = 1.75))
                     p300.air_gap(10)
                     p300.dispense(elution_buffer_volume + 10, f.top(0))
                     p300.blow_out(f.top(1))
@@ -530,7 +536,7 @@ def run(ctx):
             destinations = all_samples_vector[samples_start:samples_end]
 
             p300.default_speed = 400
-            p300.aspirate(300, source.bottom(z = 1.75), rate = 1)
+            p300.aspirate(300, source.bottom(z = 1.75), rate = 0.5)
             
             dispense_count = 1
             for column in destinations:
@@ -543,7 +549,7 @@ def run(ctx):
                     p300.default_speed = 100
                
                 p300.dispense(volume_to_dispense, location = column.bottom(z = bottom_dispense_heigth), rate = 1)
-                p300.touch_tip(location = column, v_offset = 0.1, radius = 0.5, speed = 60) 
+                p300.touch_tip(location = column, v_offset = 0.1, radius = 0.4, speed = 50) 
                 p300.air_gap(10)
 
                 dispense_count += 1
@@ -583,7 +589,7 @@ def run(ctx):
     Chloroform = AlcoholIsoamyl * 24
     
     # Ethanol 70% calculator from 95% ethanol
-    quantity_needed = int(round((samples_number + dead_volume_samples_number) * 0.3, 0))# in Ml
+    quantity_needed = int(round((samples_number + dead_volume_samples_number + 20) * 0.3, 0))# in mL
     C1 = 0.95  # C1 x V1 = C2 x V2
     C2 = 0.7
     V2 = quantity_needed
@@ -598,12 +604,12 @@ def run(ctx):
 ################################################################################################
 
     def comment_reagents_1(Metabisulfite, PVPK29, StockLysisSolution_A, StockLysisSolution_B, Sarkosyl, Rnase):
-        return f'"Set water bath at 65°C. Prepare fresh working buffer : Stock Lysis Solution A {StockLysisSolution_A}ML + Stock Lysis Solution B {StockLysisSolution_B}ML + Sarkosyl {Sarkosyl}ML + Metabisulfite {Metabisulfite}g + PVP-K-29 {PVPK29}g. Store solution at 65C. Add {Rnase}uL of Rnase right before using solution'
+        return f'"Set incubator at 65°C. Prepare fresh working buffer : Stock Lysis Solution A {StockLysisSolution_A}ML + Stock Lysis Solution B {StockLysisSolution_B}ML + Sarkosyl {Sarkosyl}ML + Metabisulfite {Metabisulfite}g + PVP-K-29 {PVPK29}g. Add {Rnase}uL of Rnase right before use'
 
     def comment_reagents_2(AlcoholIsoamyl, Chloroform, volume_of_water1, volume_of_ethanol95):
         return f'Chloroform-Isoamyl prep.: Chloroform {Chloroform}ML + Isoamyl Alcool {AlcoholIsoamyl}ML // Ethanol 70% prep.: DD Water {volume_of_water1}ML + Ethanol 95% {volume_of_ethanol95}ML (Store at -20°C)'
 
-    comment_beginning = "Centrifuge the samples plates for 30s, then remove sealing tape and add metalic beads."
+    comment_beginning = "Centrifuge the samples plates (6000rpm, 10s) then remove sealing tape and add metalic beads."
     
     def comment_1(p, sp, tr, wr):
         return f' Place samples plate {p} respectively on sites {sp} ---- Tipracks on sites {tr} ---- TE buffer reservoir on site {wr}'
@@ -685,9 +691,9 @@ def run(ctx):
         ctx.pause(comment_1(samples_sites, samples_sites, tipracks_sites, water_reservoir_site))
         ctx.pause(comment_2(samples_sites))
         
-        water_distribute(all_samples, volume = 50, bottom_dispense_heigth = 40, return_tip = True, source =  water_reservoir_01)
+        water_distribute(all_samples, volume = grinding_volume, bottom_dispense_heigth = 40, return_tip = True, source =  water_reservoir_01)
 
-        ctx.pause('''Grind samples on a tyssus-lyser machine''')
+        ctx.pause('''Centrifugate the plate (6000rpm, 5s), seal plate and grind samples on a tyssus-lyser machine''')
         ctx.pause(comment_spinDown)
         ctx.pause('''Place samples plate back to site 1. Add Rnase to Extraction buffer and place in reservoir on site 3''')
         ctx.pause('''START post-grinding Extraction buffer dispensing to samples on site 1''')
@@ -737,7 +743,7 @@ def run(ctx):
                 isopropanol_discarding(final, tiprack)
         
         if pipetteOff_isopropanol == False:
-            ctx.pause('''Gently invert the plate to poor off the supernatant then centrifuge the plate 10s''')
+            ctx.pause('''Gently invert the plate to poor off the supernatant then centrifuge the plate (6000rpm, 10sec)''')
             ctx.pause('''Place plate back to site 4''')
 
         ctx.pause('''Remove Isopropanol reservoir on site 3, add Ethanol 70 percent reservoir to site 3''')
@@ -838,7 +844,7 @@ def run(ctx):
             ctx.pause(comment_1(samples_sites, samples_sites, tipracks_sites, water_reservoir_site))          
             ctx.pause(comment_2(samples_sites))
             
-            water_distribute(all_samples, volume = 50, bottom_dispense_heigth = 40, return_tip = True, source =  water_reservoir_01)
+            water_distribute(all_samples, volume = grinding_volume, bottom_dispense_heigth = 40, return_tip = True, source =  water_reservoir_01)
 
             ctx.pause('''Grind samples on a tyssus-lyser machine''')
             ctx.pause(comment_spinDown)
@@ -1002,7 +1008,7 @@ def run(ctx):
                 ctx.pause('''Place tip racks on site 7, 8, 9 and place TE buffer reservoir on site 11''')
                 ctx.pause('''START TE buffer  dispensing to samples''')
                 
-                water_distribute(all_samples, volume = 50, bottom_dispense_heigth = 40, return_tip = True, source =  water_reservoir_01)
+                water_distribute(all_samples, volume = grinding_volume, bottom_dispense_heigth = 40, return_tip = True, source =  water_reservoir_01)
                 
                 ctx.pause('''Grind samples on a tyssus-lyser machine''')
                 ctx.pause(comment_spinDown)
@@ -1173,7 +1179,7 @@ def run(ctx):
                     ctx.pause('''Place tip racks on site 5, 6, 8, 9 and place TE buffer reservoir on site 10''')
                     ctx.pause('''START TE buffer  dispensing''')
 
-                    water_distribute(all_samples, volume = 50, bottom_dispense_heigth = 40, return_tip = True, source =  water_reservoir_01)
+                    water_distribute(all_samples, volume = grinding_volume, bottom_dispense_heigth = 40, return_tip = True, source =  water_reservoir_01)
 
                     ctx.pause('''Grind samples on a tyssus-lyser machine''')
                     ctx.pause(comment_spinDown)
