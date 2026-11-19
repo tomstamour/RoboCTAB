@@ -46,6 +46,32 @@ The protocol consists of several main steps:
 11. **Drying** - Ethanol evaporation
 12. **Elution** - DNA resuspension in elution buffer
 
+## RoboCTAB ChloroFree (chloroform-free version)
+
+`RoboCTAB_ChloroFree_1.py` (OT-2, API level 2.22) is a chloroform-free version of RoboCTAB. The chloroform/isoamyl alcohol extraction is replaced by an SDS/CTAB precipitation. All settings are **runtime parameters** chosen in the Opentrons App when you set up the run, so there is nothing to edit in the file.
+
+### Workflow
+
+1. **Tris Buffer Addition (optional)** - Set the Tris buffer volume to 0 to skip this step
+2. **Tissue Grinding** - Manual grinding using tissue lyser
+3. **CTAB Extraction Buffer Addition** - 295 µL in a single dispense
+4. **Incubation** - 60 minutes at 65°C
+5. **SDS Addition** - 30 µL of 10% SDS, then seal and vortex the plates
+6. **Centrifugation** - 6000 rpm for 15 min at room temperature. Tissue debris pellets at the bottom of the tube and SDS/CTAB forms a semi-solid layer at the surface
+7. **Supernatant Transfer** - Default 250 µL, aspirated below the surface layer, toward the sidewall of the tube
+8. **Isopropanol Precipitation** - Default 200 µL, then 20 minutes (or longer) at -20°C
+9. **Ethanol Wash, Drying and Elution** - Same as the original protocol
+
+### Parameters set in the Opentrons App
+
+- Sample columns of each plate (1 to 4 plates)
+- Tris buffer, supernatant transfer, isopropanol and elution buffer volumes
+- Supernatant aspiration height (default 4 mm above the bottom of the tube). Check that the tip stays above the pellet with your samples
+- Reservoir aspiration height, tip rack, plates and reservoir labware
+- Whether the robot pipettes off the isopropanol and the ethanol
+
+A single reservoir site is used for every liquid, and the robot tells you when to swap reservoirs. Upload the custom labware definitions to the Opentrons App before importing the protocol.
+
 ## Citation
 
 This automated protocol is based on the CTAB DNA extraction method originally described by:
