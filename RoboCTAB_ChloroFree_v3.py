@@ -416,7 +416,7 @@ def run(ctx):
             p300.default_speed = 200
             p300.dispense(supernatant_volume + 10, destination.top(z = 1), rate = 1)
             p300.blow_out(location = destination.top(z = -1))
-            p300.touch_tip(location = destination, v_offset = -3.5, radius = 1.2, speed = 40)
+            p300.touch_tip(location = destination, v_offset = -3.0, radius = 0.9, speed = 30)
 
             p300.default_speed = 400
             p300.drop_tip(location = t, home_after = False)                            # Returns the tip to its slot in the transfer tip rack (empty the tip racks at the end of the run)
@@ -469,15 +469,20 @@ def run(ctx):
     samples_number = total_number_of_columns * 8
     samples_with_dead_volume = samples_number + dead_volume_samples_number
 
-    # The working buffer recipe was sized for 400uL of CTAB buffer per sample; only 295uL are used now
-    CTAB_SCALE = ctab_volume / 400
+    # CTAB working buffer: exactly ctab_volume (295uL) per sample, for the samples + the 20 extra ones.
+    # The composition of the original RoboCTAB recipe is kept. One recipe unit makes 0.5626 mL of working
+    # buffer: Stock Lysis Solution A 0.2344 mL + Stock Lysis Solution B 0.2344 mL + Sarkosyl 0.0938 mL,
+    # with Metabisulfite 0.0028 g, PVP-K-29 0.0056 g and Rnase 0.2812 uL.
+    CTAB_working_buffer_ml = samples_with_dead_volume * ctab_volume / 1000
+    CTAB_RECIPE_UNIT_ML = 0.2344 + 0.2344 + 0.0938
+    CTAB_SCALE = CTAB_working_buffer_ml / CTAB_RECIPE_UNIT_ML   # Number of recipe units to prepare
 
-    Metabisulfite = round(samples_with_dead_volume * 0.0028 * CTAB_SCALE, 3) # gram/sample
-    PVPK29 = round(samples_with_dead_volume * 0.0056 * CTAB_SCALE, 3) # gram/sample
-    StockLysisSolution_A = round(samples_with_dead_volume * 0.2344 * CTAB_SCALE, 1) # mL/sample
-    StockLysisSolution_B = round(samples_with_dead_volume * 0.2344 * CTAB_SCALE, 1) # mL/sample
-    Sarkosyl  = round(samples_with_dead_volume * 0.0938 * CTAB_SCALE, 1) # mL/sample
-    Rnase= int(round(samples_with_dead_volume * 0.2812 * CTAB_SCALE, 0))  # uL/sample
+    Metabisulfite = round(CTAB_SCALE * 0.0028, 3) # gram
+    PVPK29 = round(CTAB_SCALE * 0.0056, 3) # gram
+    StockLysisSolution_A = round(CTAB_SCALE * 0.2344, 1) # mL
+    StockLysisSolution_B = round(CTAB_SCALE * 0.2344, 1) # mL
+    Sarkosyl  = round(CTAB_SCALE * 0.0938, 1) # mL
+    Rnase= int(round(CTAB_SCALE * 0.2812, 0))  # uL
 
     # Ethanol 70% calculator from 95% ethanol
     quantity_needed = int(round((samples_with_dead_volume + 20) * 0.3, 0))# in mL
