@@ -465,11 +465,11 @@ def run(ctx):
 #           REAGENTS                            REAGENTS                        REAGENTS
 #
 #################################################################################################
-    dead_volume_samples_number = 20
+    dead_volume_samples_number = 30
     samples_number = total_number_of_columns * 8
     samples_with_dead_volume = samples_number + dead_volume_samples_number
 
-    # CTAB working buffer: exactly ctab_volume (295uL) per sample, for the samples + the 20 extra ones.
+    # CTAB working buffer: exactly ctab_volume (295uL) per sample, for the samples + the 30 extra ones.
     # The composition of the original RoboCTAB recipe is kept. One recipe unit makes 0.5626 mL of working
     # buffer: Stock Lysis Solution A 0.2344 mL + Stock Lysis Solution B 0.2344 mL + Sarkosyl 0.0938 mL,
     # with Metabisulfite 0.0028 g, PVP-K-29 0.0056 g and Rnase 0.2812 uL.
